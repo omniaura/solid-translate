@@ -159,8 +159,9 @@ async function createModel(config: CLIConfig) {
         process.exit(1);
       }
       const { createOpenAI } = await import("@ai-sdk/openai");
-      // `compatible` skips OpenAI-only request fields that other hosts reject.
-      const compat = createOpenAI({ baseURL, apiKey, compatibility: "compatible" });
+      // Chat Completions, not the Responses API that @ai-sdk/openai v2
+      // defaults to: OpenAI-compatible hosts implement /chat/completions.
+      const compat = createOpenAI({ baseURL, apiKey });
       return compat.chat(modelId);
     }
 
@@ -171,7 +172,9 @@ async function createModel(config: CLIConfig) {
           baseURL: "https://openrouter.ai/api/v1",
           apiKey: process.env.OPENROUTER_API_KEY,
         });
-        return openrouter(modelId);
+        // OpenRouter serves Chat Completions; @ai-sdk/openai v2 would
+        // otherwise call the Responses API.
+        return openrouter.chat(modelId);
       }
       const openai = createOpenAI({
         apiKey: process.env.OPENAI_API_KEY,

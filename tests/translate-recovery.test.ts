@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { MockLanguageModelV1 } from "ai/test";
+import { MockLanguageModelV2 } from "ai/test";
 import {
   translateBatch,
   batchMaxTokens,
@@ -14,7 +14,7 @@ import {
 function scriptedModel(responses: Array<string | Error>) {
   const prompts: string[] = [];
   let call = 0;
-  const model = new MockLanguageModelV1({
+  const model = new MockLanguageModelV2({
     doGenerate: async (options) => {
       const last = options.prompt[options.prompt.length - 1];
       const content = Array.isArray(last?.content) ? last.content : [];
@@ -26,10 +26,10 @@ function scriptedModel(responses: Array<string | Error>) {
       call++;
       if (next instanceof Error) throw next;
       return {
-        rawCall: { rawPrompt: null, rawSettings: {} },
+        content: [{ type: "text", text: next ?? "" }],
         finishReason: "stop",
-        usage: { promptTokens: 1, completionTokens: 1 },
-        text: next ?? "",
+        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+        warnings: [],
       };
     },
   });

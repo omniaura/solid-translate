@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { LanguageModelV1 } from "ai";
+import type { LanguageModel } from "ai";
 
 /**
  * Lazily import the `ai` package so that merely loading this module (e.g.
@@ -191,7 +191,7 @@ function defaultSleep(ms: number): Promise<void> {
  * so the caller records exactly those keys as failed.
  */
 export async function translateBatch(
-  model: LanguageModelV1,
+  model: LanguageModel,
   entries: Record<string, string>,
   targetLocale: string,
   sourceLocale: string,
@@ -248,7 +248,7 @@ export async function translateBatch(
         contextSectionFor(subset),
         JSON.stringify(subset, null, 2),
       ].join("\n"),
-      maxTokens: batchMaxTokens(subset),
+      maxOutputTokens: batchMaxTokens(subset),
     });
     const result = collectBatchTranslations(
       extractJsonObject(text),
@@ -322,7 +322,7 @@ export async function translateBatch(
  * Preserves code blocks, frontmatter, and MDX components.
  */
 export async function translateMarkdown(
-  model: LanguageModelV1,
+  model: LanguageModel,
   content: string,
   targetLocale: string,
   sourceLocale: string,
@@ -349,7 +349,7 @@ export async function translateMarkdown(
     system: systemPrompt || defaultSystem,
     // Scale the output ceiling with document size so long documents are not
     // truncated by provider-default limits.
-    maxTokens: Math.min(32_000, 2_000 + Math.ceil(content.length / 2)),
+    maxOutputTokens: Math.min(32_000, 2_000 + Math.ceil(content.length / 2)),
     prompt: [
       `Translate this Markdown/MDX content from "${sourceLocale}" to "${targetLocale}".`,
       `Return the complete translated document.`,

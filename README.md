@@ -488,7 +488,7 @@ GOOGLE_API_KEY=...       # Google AI
 
 ## Using with different AI providers
 
-The plugin and CLI accept any [Vercel AI SDK](https://ai-sdk.dev/) compatible model:
+The plugin and CLI accept any [Vercel AI SDK](https://ai-sdk.dev/) v5 compatible model (`ai@^5.0.52` with v2 providers such as `@ai-sdk/openai@^2`):
 
 ```ts
 // OpenRouter (access to 100+ models)
@@ -497,7 +497,7 @@ const openrouter = createOpenAI({
   baseURL: "https://openrouter.ai/api/v1",
   apiKey: process.env.OPENROUTER_API_KEY,
 });
-const model = openrouter("anthropic/claude-sonnet-4-5");
+const model = openrouter.chat("anthropic/claude-sonnet-4-5"); // Chat Completions endpoint
 
 // OpenAI directly
 import { openai } from "@ai-sdk/openai";
