@@ -58,7 +58,7 @@ export default defineConfig({
       sourceLocale: "en",
       targetLocales: ["es", "fr", "de", "ja"],
       localesDir: "./src/locales",
-      model: openrouter("openai/gpt-4o-mini"),
+      model: openrouter.chat("openai/gpt-4o-mini"), // OpenRouter serves Chat Completions
       autoExtract: true, // auto-discover <T> and msg() strings
     }),
   ],
