@@ -1,4 +1,4 @@
-import type { LanguageModelV1 } from "ai";
+import type { LanguageModel } from "ai";
 
 /** Configuration for the solid-translate Vite plugin */
 export interface SolidTranslatePluginConfig {
@@ -9,10 +9,10 @@ export interface SolidTranslatePluginConfig {
   /** Directory containing locale JSON files, relative to project root (default: "./src/locales") */
   localesDir?: string;
   /**
-   * AI model to use for translations (any Vercel AI SDK LanguageModelV1).
+   * AI model to use for translations (any Vercel AI SDK v5 LanguageModel).
    * Required unless `translate` is `false`.
    */
-  model?: LanguageModelV1;
+  model?: LanguageModel;
   /**
    * When `false`, the plugin only serves the virtual translation modules
    * from the committed locale JSON files — no extraction, no AI calls, no

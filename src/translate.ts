@@ -1,16 +1,10 @@
-import { z } from "zod";
-import type { LanguageModelV1 } from "ai";
+import type { LanguageModel } from "ai";
 
 /**
  * Lazily import the `ai` package so that merely loading this module (e.g.
  * via the Vite plugin on extract-only or fresh-lock builds) does not require
  * `ai` to be installed. It is only needed when translation actually runs.
  */
-async function loadGenerateObject() {
-  const { generateObject } = await import("ai");
-  return generateObject;
-}
-
 async function loadGenerateText() {
   const { generateText } = await import("ai");
   return generateText;
@@ -191,7 +185,7 @@ function defaultSleep(ms: number): Promise<void> {
  * so the caller records exactly those keys as failed.
  */
 export async function translateBatch(
-  model: LanguageModelV1,
+  model: LanguageModel,
   entries: Record<string, string>,
   targetLocale: string,
   sourceLocale: string,
@@ -248,7 +242,7 @@ export async function translateBatch(
         contextSectionFor(subset),
         JSON.stringify(subset, null, 2),
       ].join("\n"),
-      maxTokens: batchMaxTokens(subset),
+      maxOutputTokens: batchMaxTokens(subset),
     });
     const result = collectBatchTranslations(
       extractJsonObject(text),
@@ -322,7 +316,7 @@ export async function translateBatch(
  * Preserves code blocks, frontmatter, and MDX components.
  */
 export async function translateMarkdown(
-  model: LanguageModelV1,
+  model: LanguageModel,
   content: string,
   targetLocale: string,
   sourceLocale: string,
@@ -340,23 +334,28 @@ export async function translateMarkdown(
     `- Return natural, idiomatic translations`,
   ].join("\n");
 
-  const generateObject = await loadGenerateObject();
-  const { object } = await generateObject({
+  // generateText + JSON parsing rather than generateObject, as in
+  // translateBatch: AI SDK v5 chat models send a strict `json_schema`
+  // response format that OpenRouter models and OpenAI-compatible hosts can
+  // reject or ignore.
+  const generateText = await loadGenerateText();
+  const { text } = await generateText({
     model,
-    schema: z.object({
-      translated: z.string(),
-    }),
     system: systemPrompt || defaultSystem,
     // Scale the output ceiling with document size so long documents are not
     // truncated by provider-default limits.
-    maxTokens: Math.min(32_000, 2_000 + Math.ceil(content.length / 2)),
+    maxOutputTokens: Math.min(32_000, 2_000 + Math.ceil(content.length / 2)),
     prompt: [
       `Translate this Markdown/MDX content from "${sourceLocale}" to "${targetLocale}".`,
-      `Return the complete translated document.`,
+      `Respond with ONLY a JSON object of the form {"translated": "<the complete translated document>"} — no prose, no code fences around the object.`,
       ``,
       content,
     ].join("\n"),
   });
 
-  return object.translated;
+  const { translated } = extractJsonObject(text);
+  if (typeof translated !== "string") {
+    throw new Error('model response had no string "translated" field');
+  }
+  return translated;
 }
